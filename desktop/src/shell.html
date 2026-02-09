@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NA1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { accent: '#f2ff10' },
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { background: transparent !important; }
+    #titlebar { -webkit-app-region: drag; }
+    #titlebar button, #titlebar a, #titlebar [data-no-drag] { -webkit-app-region: no-drag; }
+    .platform-darwin #titlebar-left { padding-left: 80px; }
+    .platform-darwin #titlebar-right { padding-right: 14px; }
+    .platform-win32 #account-wrapper, .platform-linux #account-wrapper { margin-right: 4px; }
+    .platform-darwin #win-controls { display: none; }
+    #account-menu { display: none; }
+    #account-menu.open { display: block; }
+    #tabs-wrapper { -webkit-app-region: no-drag; }
+    #tabs::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="platform-unknown h-screen flex flex-col overflow-hidden font-sans text-neutral-50">
+
+  <div id="titlebar" class="h-[38px] flex items-center justify-between flex-shrink-0 border-b border-white/[0.06] bg-neutral-900/40 relative z-50">
+    <div id="titlebar-left" class="flex items-center gap-2.5 pl-3.5 flex-shrink-0">
+      <a id="logo-link" href="#" class="flex items-center"><img id="app-logo" src="logo.png" alt="NA1" draggable="false" class="h-[28px] w-auto opacity-85 hover:opacity-100 transition-opacity"></a>
+    </div>
+
+    <!-- Centered tabs -->
+    <div id="tabs-wrapper" class="absolute left-1/2 top-0 h-full -translate-x-1/2 max-w-[50%] z-10">
+      <div id="tabs" class="flex items-center h-full overflow-x-auto" style="scrollbar-width:none"></div>
+      <div id="tab-indicator" class="absolute bottom-0 h-[2px] bg-white rounded-full transition-all duration-200 ease-out" style="opacity:0;width:0;left:0"></div>
+    </div>
+
+    <div id="titlebar-right" class="flex items-center gap-2 flex-shrink-0" data-no-drag>
+      <div id="account-wrapper" class="relative hidden">
+        <button id="avatar-btn" class="flex items-center gap-2 rounded-full pl-3 pr-1 py-0.5 transition-all hover:bg-white/[0.06] focus:outline-none" aria-label="Account menu">
+          <span id="avatar-name" class="text-xs text-neutral-300 font-medium"></span>
+          <img id="avatar-img" src="" alt="" class="size-6 rounded-full ring-1 ring-white/10">
+        </button>
+        <div id="account-menu" class="absolute right-0 top-full mt-1.5 min-w-[13rem] rounded-xl bg-neutral-900/95 shadow-xl backdrop-blur-xl z-[100] overflow-hidden border border-white/[0.08]">
+          <div class="px-3 py-2.5 border-b border-white/[0.08]">
+            <p id="account-name" class="text-sm font-medium text-white truncate"></p>
+            <p id="account-email" class="text-xs text-neutral-400 truncate"></p>
+          </div>
+          <div class="px-1 py-1 text-sm">
+            <a id="link-settings" href="#" class="block px-3 py-1.5 text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg transition-colors">Account Settings</a>
+            <a id="link-ssh" href="#" class="block px-3 py-1.5 text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg transition-colors">SSH Keys</a>
+            <a id="link-api" href="#" class="block px-3 py-1.5 text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg transition-colors">API Keys</a>
+            <button id="btn-signout" class="block w-full text-left px-3 py-1.5 text-neutral-300 hover:bg-red-500/20 hover:text-red-300 rounded-lg transition-colors">Sign Out</button>
+          </div>
+        </div>
+      </div>
+      <div id="win-controls" class="flex items-center ml-1">
+        <button id="win-minimize" class="w-[46px] h-[38px] flex items-center justify-center text-neutral-400 hover:bg-white/10 hover:text-white transition-colors"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect y="5" width="12" height="1.5" rx="0.5"/></svg></button>
+        <button id="win-maximize" class="w-[46px] h-[38px] flex items-center justify-center text-neutral-400 hover:bg-white/10 hover:text-white transition-colors"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="10" height="10" rx="1"/></svg></button>
+        <button id="win-close" class="w-[46px] h-[38px] flex items-center justify-center text-neutral-400 hover:bg-red-500 hover:text-white transition-colors"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="absolute inset-0 top-[38px] bg-neutral-900/50 flex items-center justify-center z-50 transition-opacity duration-400">
+    <span class="text-sm text-neutral-400 tracking-wide">One moment...</span>
+  </div>
+
+  <div class="flex-1 relative">
+    <webview id="webview" src="https://panel.na1.host" allowpopups class="w-full h-full border-none"></webview>
+  </div>
+
+  <script>
+    const webview = document.getElementById('webview');
+    const loading = document.getElementById('loading');
+    const tabsEl = document.getElementById('tabs');
+    const tabsWrapper = document.getElementById('tabs-wrapper');
+    const indicator = document.getElementById('tab-indicator');
+    const accountWrapper = document.getElementById('account-wrapper');
+    const avatarBtn = document.getElementById('avatar-btn');
+    const avatarImg = document.getElementById('avatar-img');
+    const accountMenu = document.getElementById('account-menu');
+    const accountName = document.getElementById('account-name');
+    const accountEmail = document.getElementById('account-email');
+    const avatarName = document.getElementById('avatar-name');
+
+    const platform = navigator.userAgent.includes('Mac') ? 'darwin'
+      : navigator.userAgent.includes('Win') ? 'win32' : 'linux';
+    document.body.classList.remove('platform-unknown');
+    document.body.classList.add('platform-' + platform);
+
+    // Logo → home via SPA
+    document.getElementById('logo-link').addEventListener('click', function(e) {
+      e.preventDefault();
+      webview.executeJavaScript(
+        'var a = document.querySelector("nav.fixed.bottom-6 a[href=\\\"/\\\"]"); if(a) a.click(); else window.location.href="/";'
+      );
+    });
+
+    // Window controls
+    document.getElementById('win-minimize').addEventListener('click', function() { window.electronAPI.minimize(); });
+    document.getElementById('win-maximize').addEventListener('click', function() { window.electronAPI.maximize(); });
+    document.getElementById('win-close').addEventListener('click', function() { window.electronAPI.close(); });
+
+    // Account menu
+    avatarBtn.addEventListener('click', function() { accountMenu.classList.toggle('open'); });
+    document.addEventListener('click', function(e) {
+      if (!accountWrapper.contains(e.target)) accountMenu.classList.remove('open');
+    });
+
+    function spaNav(path) {
+      webview.executeJavaScript(
+        'var a = document.querySelector("a[href=\\\'' + path + '\\\']"); if(a) a.click(); else window.location.href="' + path + '";'
+      );
+    }
+    document.getElementById('link-settings').addEventListener('click', function(e) { e.preventDefault(); spaNav('/account'); accountMenu.classList.remove('open'); });
+    document.getElementById('link-ssh').addEventListener('click', function(e) { e.preventDefault(); spaNav('/account/ssh'); accountMenu.classList.remove('open'); });
+    document.getElementById('link-api').addEventListener('click', function(e) { e.preventDefault(); spaNav('/account/api'); accountMenu.classList.remove('open'); });
+    document.getElementById('btn-signout').addEventListener('click', function() {
+      webview.executeJavaScript(
+        'var b=document.querySelector("button[aria-label=\\"Account menu\\"]");if(b)b.click();setTimeout(function(){var s=document.querySelector("[class*=\\"hover:bg-red\\"]");if(s)s.click();},300);'
+      );
+      accountMenu.classList.remove('open');
+    });
+
+    // ── CSS injection ──
+    var bgCSS = 'body.bg-neutral-800,.bg-neutral-800{background-color:rgba(23,23,23,0.40)!important}html,body{background:transparent!important}';
+    var hideNavCSS = 'nav.fixed.top-0{display:none!important}nav.fixed.bottom-6{visibility:hidden!important;pointer-events:none!important;height:0!important;overflow:hidden!important}[class*="pt-16"],[class*="pt-20"]{padding-top:0!important}';
+
+    function injectCSS() {
+      webview.insertCSS(bgCSS);
+      webview.insertCSS(hideNavCSS);
+    }
+
+    // ── Tabs ──
+    var lastTabSig = '';
+    var skipTitles = { 'View as Admin': true };
+
+    function extractAndRenderTabs() {
+      webview.executeJavaScript(
+        '(function(){' +
+        'var nav=document.querySelector("nav.fixed.bottom-6");' +
+        'if(!nav)return null;' +
+        'var wrap=nav.querySelector("div");if(!wrap)return null;' +
+        'var items=[];var ch=wrap.children;' +
+        'for(var i=0;i<ch.length;i++){' +
+        '  var c=ch[i];' +
+        '  if(c.className&&(c.className.indexOf("mx-1")!==-1||c.className.indexOf("w-px")!==-1))continue;' +
+        '  var tag=c.tagName;' +
+        '  if(tag==="A"){' +
+        '    var title=c.getAttribute("title")||"";' +
+        '    var href=c.getAttribute("href")||"";' +
+        '    var sp=c.querySelector("span");' +
+        '    var active=sp&&sp.className.indexOf("text-primary")!==-1;' +
+        '    items.push({type:"link",title:title,href:href,domIdx:i,active:!!active});' +
+        '  }else if(tag==="BUTTON"){' +
+        '    var cs=c.querySelector(".tabular-nums");' +
+        '    if(cs){items.push({type:"coins",title:cs.textContent.trim(),domIdx:i,active:false});}' +
+        '  }' +
+        '}' +
+        'return items;' +
+        '})()'
+      ).then(function(items) {
+        if (!items || items.length === 0) {
+          tabsEl.innerHTML = '';
+          indicator.style.opacity = '0';
+          lastTabSig = '';
+          return;
+        }
+        var filtered = items.filter(function(it) { return !skipTitles[it.title]; });
+        var sig = filtered.map(function(it) { return it.title; }).join('|');
+        if (sig === lastTabSig) {
+          // Same tabs, just update active
+          updateActive(filtered);
+        } else {
+          lastTabSig = sig;
+          buildTabs(filtered);
+        }
+      }).catch(function() {});
+    }
+
+    function buildTabs(items) {
+      tabsEl.innerHTML = '';
+      var activeBtn = null;
+      items.forEach(function(item) {
+        var btn = document.createElement('button');
+        btn.textContent = item.title;
+        btn.setAttribute('data-domidx', item.domIdx);
+        var cls = 'px-3 h-full text-[11.5px] font-medium whitespace-nowrap flex-shrink-0 transition-colors duration-150 ';
+        cls += item.active ? 'text-white' : 'text-neutral-500 hover:text-neutral-300';
+        btn.className = cls;
+        btn.addEventListener('click', function() {
+          var idx = item.domIdx;
+          webview.executeJavaScript(
+            '(function(){var nav=document.querySelector("nav.fixed.bottom-6");if(!nav)return;var el=nav.querySelector("div").children[' + idx + '];if(el)el.click();})()'
+          );
+        });
+        tabsEl.appendChild(btn);
+        if (item.active) activeBtn = btn;
+      });
+      requestAnimationFrame(function() { moveIndicator(activeBtn); });
+    }
+
+    function updateActive(items) {
+      var buttons = tabsEl.querySelectorAll('button');
+      var activeBtn = null;
+      for (var i = 0; i < buttons.length && i < items.length; i++) {
+        var cls = 'px-3 h-full text-[11.5px] font-medium whitespace-nowrap flex-shrink-0 transition-colors duration-150 ';
+        cls += items[i].active ? 'text-white' : 'text-neutral-500 hover:text-neutral-300';
+        buttons[i].className = cls;
+        if (items[i].active) activeBtn = buttons[i];
+      }
+      requestAnimationFrame(function() { moveIndicator(activeBtn); });
+    }
+
+    function moveIndicator(btn) {
+      if (!btn) { indicator.style.opacity = '0'; return; }
+      var wr = tabsWrapper.getBoundingClientRect();
+      var br = btn.getBoundingClientRect();
+      indicator.style.width = (br.width - 12) + 'px';
+      indicator.style.left = (br.left - wr.left + 6) + 'px';
+      indicator.style.opacity = '1';
+    }
+
+    // ── User extraction ──
+    var extractRetries = 0;
+    function extractUserInfo() {
+      // Open account dropdown to scrape info
+      webview.executeJavaScript(
+        'var b=document.querySelector("button[aria-label=\\"Account menu\\"]");if(b)b.click();'
+      ).then(function() {
+        setTimeout(function() {
+          webview.executeJavaScript(
+            '(function(){' +
+            'var av=document.querySelector("button[aria-label=\\"Account menu\\"] img.rounded-full");' +
+            'var nm=document.querySelector("p.text-sm.font-medium.text-white");' +
+            'var em=document.querySelector("p.text-xs.text-zinc-400");' +
+            'var b=document.querySelector("button[aria-label=\\"Account menu\\"]");if(b)b.click();' +
+            'return{src:av?av.src:null,name:nm?nm.textContent.trim():null,email:em?em.textContent.trim():null};' +
+            '})()'
+          ).then(function(info) {
+            if (info && info.src) {
+              avatarImg.src = info.src;
+              avatarName.textContent = info.name || '';
+              accountName.textContent = info.name || '';
+              accountEmail.textContent = info.email || '';
+              accountWrapper.classList.remove('hidden');
+              extractRetries = 0;
+              injectCSS();
+              extractAndRenderTabs();
+            } else if (extractRetries < 10) {
+              extractRetries++;
+              setTimeout(extractUserInfo, 1500);
+            } else {
+              injectCSS();
+              extractAndRenderTabs();
+            }
+          }).catch(retryExtract);
+        }, 400);
+      }).catch(retryExtract);
+    }
+
+    function retryExtract() {
+      if (extractRetries < 10) { extractRetries++; setTimeout(extractUserInfo, 1500); }
+    }
+
+    // ── Events ──
+    webview.addEventListener('did-finish-load', function() {
+      loading.style.opacity = '0';
+      loading.style.pointerEvents = 'none';
+      injectCSS();
+      extractRetries = 0;
+      setTimeout(extractUserInfo, 1200);
+    });
+
+    webview.addEventListener('did-navigate', function() {
+      injectCSS();
+      extractRetries = 0;
+      lastTabSig = '';
+      setTimeout(extractUserInfo, 1200);
+    });
+
+    // Poll for SPA navigation — always do full extract to catch context changes
+    var lastUrl = '';
+    setInterval(function() {
+      try {
+        var url = webview.getURL();
+        if (url !== lastUrl) {
+          lastUrl = url;
+          injectCSS();
+          setTimeout(extractAndRenderTabs, 400);
+        }
+      } catch(e) {}
+    }, 300);
+
+    webview.addEventListener('new-window', function(e) {
+      e.preventDefault();
+      window.electronAPI.openExternal(e.url);
+    });
+
+    window.electronAPI.onWindowState(function(state) {
+      document.body.dataset.windowState = state;
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'r') { e.preventDefault(); webview.reload(); }
+      if ((e.metaKey || e.ctrlKey) && e.key === '[') { e.preventDefault(); webview.goBack(); }
+      if ((e.metaKey || e.ctrlKey) && e.key === ']') { e.preventDefault(); webview.goForward(); }
+    });
+  </script>
+</body>
+</html>
